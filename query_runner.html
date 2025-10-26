@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL Query Runner - Veritabanı Sorgu Arayüzü</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding-top: 100px;
+            padding-bottom: 20px;
+            padding-left: 20px;
+            padding-right: 20px;
+            min-height: 100vh;
+        }
+
+        .navbar-fixed {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            padding: 15px 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            z-index: 1000;
+        }
+
+        .navbar-fixed .navbar-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+                 .navbar-fixed a {
+             display: inline-block;
+             padding: 10px 20px;
+             background: linear-gradient(135deg, #1a5490 0%, #0d3658 100%);
+             color: white;
+             text-decoration: none;
+             border-radius: 20px;
+             transition: transform 0.2s;
+             font-weight: 500;
+         }
+
+        .navbar-fixed a:hover {
+            transform: scale(1.05);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .query-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .query-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 250px;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+            line-height: 1.8;
+            resize: vertical;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .examples {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .examples h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .example-btn {
+            display: inline-block;
+            padding: 8px 15px;
+            margin: 5px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9em;
+        }
+
+        .example-btn:hover {
+            background: #5568d3;
+        }
+
+        .results-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .results-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 50px;
+            color: #999;
+            font-style: italic;
+        }
+
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            border-left: 5px solid #c62828;
+        }
+
+        .success {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            border-left: 5px solid #2e7d32;
+        }
+
+        .scrollable-table {
+            max-height: 600px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+        }
+
+        .query-explanation {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .query-explanation.show {
+            display: block;
+        }
+
+        .query-explanation h4 {
+            color: #1976d2;
+            margin-bottom: 8px;
+        }
+
+        .query-explanation p {
+            color: #555;
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar-fixed">
+        <div class="navbar-content">
+            <a href="index.html">🏠 Ana Sayfa</a>
+            <a href="view_data.html">📊 Verileri Görüntüle</a>
+            <a href="query_runner.html">🔍 SQL Query Runner</a>
+            <a href="sql_tutorial.html">📚 SQL Tutorial</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <h1>🔍 SQL Query Runner</h1>
+
+        <div class="query-section">
+            <h2>📝 SQL Sorgusu Yaz</h2>
+            <textarea id="sqlQuery" placeholder="SELECT * FROM users;"></textarea>
+            
+            <div class="button-group">
+                <button class="btn" onclick="executeQuery()">▶️ Sorguyu Çalıştır</button>
+                <button class="btn btn-secondary" onclick="clearQuery()">🗑️ Temizle</button>
+                <button class="btn btn-secondary" onclick="clearResults()">📋 Sonuçları Temizle</button>
+            </div>
+
+            <div id="queryExplanation" class="query-explanation">
+                <h4>ℹ️ Sorgu Açıklaması</h4>
+                <p id="explanationText"></p>
+            </div>
+
+            <div class="examples">
+                <h3>💡 Hızlı Sorgu Örnekleri:</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px;">
+                    <button class="example-btn" onclick="loadExample('SELECT * FROM users;')">Tüm Kullanıcılar</button>
+                    <button class="example-btn" onclick="loadExample('SELECT * FROM posts;')">Tüm Postlar</button>
+                    <button class="example-btn" onclick="loadExample('SELECT * FROM tags;')">Tüm Etiketler</button>
+                    <button class="example-btn" onclick="loadExample('SELECT * FROM user_profiles;')">Tüm Profiller</button>
+                    <button class="example-btn" onclick="loadExample('SELECT * FROM post_tags;')">Post Etiketleri</button>
+                    <button class="example-btn" onclick="loadExample('SELECT username, email FROM users;')">Kullanıcı Adları ve Email</button>
+                    <button class="example-btn" onclick="loadExample('SELECT * FROM posts WHERE user_id = 1;')">Kullanıcı 1'in Postları</button>
+                    <button class="example-btn" onclick="loadExample('SELECT * FROM users ORDER BY created_at DESC;')">Yeni Kayıtlar</button>
+                    <button class="example-btn" onclick="loadExample('SELECT u.username, p.title FROM users u JOIN posts p ON u.user_id = p.user_id;')">Kullanıcı ve Postlar</button>
+                    <button class="example-btn" onclick="loadExample('SELECT u.username, uf.full_name FROM users u LEFT JOIN user_profiles uf ON u.user_id = uf.user_id;')">Kullanıcı Profilleri</button>
+                    <button class="example-btn" onclick="loadExample('SELECT u.username, COUNT(p.post_id) as post_count FROM users u LEFT JOIN posts p ON u.user_id = p.user_id GROUP BY u.user_id;')">Post Sayıları</button>
+                    <button class="example-btn" onclick="loadExample('SELECT p.title, GROUP_CONCAT(t.tag_name) as tags FROM posts p LEFT JOIN post_tags pt ON p.post_id = pt.post_id LEFT JOIN tags t ON pt.tag_id = t.tag_id GROUP BY p.post_id;')">Postlar ve Etiketler</button>
+                    <button class="example-btn" onclick="loadExample('SELECT p.title, u.username, p.created_at FROM posts p JOIN users u ON p.user_id = u.user_id ORDER BY p.created_at DESC;')">Postlar (Kullanıcı ile)</button>
+                    <button class="example-btn" onclick="loadExample('SELECT full_name, bio FROM user_profiles WHERE bio IS NOT NULL;')">Profiller (Bio Var)</button>
+                    <button class="example-btn" onclick="loadExample('SELECT u.username, COUNT(pt.tag_id) as tag_count FROM users u JOIN posts p ON u.user_id = p.user_id LEFT JOIN post_tags pt ON p.post_id = pt.post_id GROUP BY u.user_id;')">Etiket Sayıları</button>
+                    <button class="example-btn" onclick="loadExample('SELECT username, email FROM users WHERE user_id = 1;')">Kullanıcı 1 Bilgileri</button>
+                    <button class="example-btn" onclick="loadExample('SELECT * FROM posts WHERE user_id = 2;')">Kullanıcı 2 Postları</button>
+                    <button class="example-btn" onclick="loadExample('SELECT u.username, p.title, p.created_at FROM users u JOIN posts p ON u.user_id = p.user_id WHERE u.user_id = 1;')">Kullanıcı 1 Postları</button>
+                    <button class="example-btn" onclick="loadExample('SELECT full_name, bio, birth_date FROM user_profiles WHERE user_id = 3;')">Kullanıcı 3 Profili</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="results-section">
+            <h2>📊 Sonuçlar</h2>
+            <div id="resultArea">
+                <div class="no-results">Sorgu sonuçları burada görünecek...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sample database data -->
+    <script>
+
+
+        const database = {
+            users: [
+                { user_id: 1, username: 'ali_kaya', email: 'ali.kaya@email.com', created_at: '2024-01-01' },
+                { user_id: 2, username: 'ayse_yilmaz', email: 'ayse.yilmaz@email.com', created_at: '2024-01-02' },
+                { user_id: 3, username: 'mehmet_demir', email: 'mehmet.demir@email.com', created_at: '2024-01-03' }
+            ],
+            user_profiles: [
+                { profile_id: 1, user_id: 1, full_name: 'Ali Kaya', bio: 'Yazılım geliştirici ve teknoloji tutkunu', avatar_url: null, birth_date: '1990-05-15' },
+                { profile_id: 2, user_id: 2, full_name: 'Ayşe Yılmaz', bio: 'Grafik tasarımcı ve sanat sever', avatar_url: null, birth_date: '1992-08-22' },
+                { profile_id: 3, user_id: 3, full_name: 'Mehmet Demir', bio: 'Basketbol oyuncusu', avatar_url: null, birth_date: '1988-03-10' }
+            ],
+            posts: [
+                { post_id: 1, user_id: 1, title: 'Python Programlama', content: 'Python programlama dili hakkında bilgiler...', created_at: '2024-01-10' },
+                { post_id: 2, user_id: 1, title: 'Veritabanı Tasarımı', content: 'Veritabanı tasarımı ve normalizasyon...', created_at: '2024-01-11' },
+                { post_id: 3, user_id: 2, title: 'Tasarım Prensipleri', content: 'Modern tasarım prensipleri ve trendleri...', created_at: '2024-01-12' },
+                { post_id: 4, user_id: 2, title: 'Renk Teorisi', content: 'Renklerin psikolojik etkileri...', created_at: '2024-01-13' },
+                { post_id: 5, user_id: 3, title: 'Basketbol Teknikleri', content: 'Temel basketbol teknikleri ve antrenman yöntemleri...', created_at: '2024-01-14' }
+            ],
+            tags: [
+                { tag_id: 1, tag_name: 'programlama' },
+                { tag_id: 2, tag_name: 'python' },
+                { tag_id: 3, tag_name: 'veritabanı' },
+                { tag_id: 4, tag_name: 'tasarım' },
+                { tag_id: 5, tag_name: 'grafik' },
+                { tag_id: 6, tag_name: 'spor' },
+                { tag_id: 7, tag_name: 'basketbol' }
+            ],
+            post_tags: [
+                { post_id: 1, tag_id: 1 },
+                { post_id: 1, tag_id: 2 },
+                { post_id: 2, tag_id: 1 },
+                { post_id: 2, tag_id: 3 },
+                { post_id: 3, tag_id: 4 },
+                { post_id: 3, tag_id: 5 },
+                { post_id: 4, tag_id: 4 },
+                { post_id: 4, tag_id: 5 },
+                { post_id: 5, tag_id: 6 },
+                { post_id: 5, tag_id: 7 }
+            ]
+        };
+
+        const queryExplanations = {
+            'SELECT * FROM users;': 'Tüm kullanıcıları getirir. SELECT * ile tüm kolonlar seçilir.',
+            'SELECT * FROM posts;': 'Tüm postları getirir. Kullanıcıların yazdığı tüm içerikler.',
+            'SELECT * FROM tags;': 'Tüm etiketleri getirir. Postların kategorileri.',
+            'SELECT * FROM user_profiles;': 'Tüm kullanıcı profillerini getirir. Detaylı kullanıcı bilgileri.',
+            'SELECT * FROM post_tags;': 'Post ve etiket eşleşmelerini getirir. Hangi postun hangi etiketlere sahip olduğunu gösterir.',
+            'SELECT username, email FROM users;': 'Sadece kullanıcı adı ve email bilgilerini getirir.',
+            'SELECT * FROM posts WHERE user_id = 1;': 'ID\'si 1 olan kullanıcının postlarını getirir. WHERE ile filtreleme yapılır.',
+            'SELECT * FROM users ORDER BY created_at DESC;': 'Kullanıcıları oluşturulma tarihine göre yeniden eskiye sıralar.',
+            'SELECT u.username, p.title FROM users u JOIN posts p ON u.user_id = p.user_id;': 'Kullanıcılar ve postları birleştirir. JOIN ile iki tablo birleştirilir.',
+            'SELECT u.username, uf.full_name FROM users u LEFT JOIN user_profiles uf ON u.user_id = uf.user_id;': 'Tüm kullanıcıları ve profillerini getirir. LEFT JOIN ile profili olmayan kullanıcılar da görünür.',
+            'SELECT u.username, COUNT(p.post_id) as post_count FROM users u LEFT JOIN posts p ON u.user_id = p.user_id GROUP BY u.user_id;': 'Her kullanıcının kaç postu olduğunu sayar. GROUP BY ile gruplama yapılır.',
+            'SELECT p.title, GROUP_CONCAT(t.tag_name) as tags FROM posts p LEFT JOIN post_tags pt ON p.post_id = pt.post_id LEFT JOIN tags t ON pt.tag_id = t.tag_id GROUP BY p.post_id;': 'Postların tüm etiketlerini birleştirerek gösterir.',
+            'SELECT p.title, u.username, p.created_at FROM posts p JOIN users u ON p.user_id = u.user_id ORDER BY p.created_at DESC;': 'Postları kullanıcı bilgisi ile birlikte en yeni tarihlerden başlayarak sıralar.',
+            'SELECT full_name, bio FROM user_profiles WHERE bio IS NOT NULL;': 'Bio bilgisi olan profilleri getirir. NULL olmayan kayıtları filtreler.',
+            'SELECT u.username, COUNT(pt.tag_id) as tag_count FROM users u JOIN posts p ON u.user_id = p.user_id LEFT JOIN post_tags pt ON p.post_id = pt.post_id GROUP BY u.user_id;': 'Her kullanıcının toplam etiket sayısını hesaplar.',
+            'SELECT username, email FROM users WHERE user_id = 1;': 'ID\'si 1 olan kullanıcının kullanıcı adı ve email bilgilerini getirir.',
+            'SELECT * FROM posts WHERE user_id = 2;': 'ID\'si 2 olan kullanıcının tüm postlarını getirir.',
+            'SELECT u.username, p.title, p.created_at FROM users u JOIN posts p ON u.user_id = p.user_id WHERE u.user_id = 1;': 'ID\'si 1 olan kullanıcının kullanıcı adı ve postlarını getirir.',
+            'SELECT full_name, bio, birth_date FROM user_profiles WHERE user_id = 3;': 'ID\'si 3 olan kullanıcının profil bilgilerini getirir.'
+        };
+
+        function loadExample(query) {
+            document.getElementById('sqlQuery').value = query;
+            
+            // Show explanation
+            const explanation = queryExplanations[query];
+            const explanationDiv = document.getElementById('queryExplanation');
+            const explanationText = document.getElementById('explanationText');
+            
+            if (explanation) {
+                explanationText.textContent = explanation;
+                explanationDiv.classList.add('show');
+            } else {
+                explanationDiv.classList.remove('show');
+            }
+        }
+
+        function clearQuery() {
+            document.getElementById('sqlQuery').value = '';
+        }
+
+        function clearResults() {
+            document.getElementById('resultArea').innerHTML = '<div class="no-results">Sorgu sonuçları burada görünecek...</div>';
+        }
+
+        function executeQuery() {
+            const query = document.getElementById('sqlQuery').value.trim();
+            const resultArea = document.getElementById('resultArea');
+
+            if (!query) {
+                resultArea.innerHTML = '<div class="error">❌ Lütfen bir sorgu girin!</div>';
+                return;
+            }
+
+            try {
+                const results = executeSQL(query);
+                
+                if (results.error) {
+                    resultArea.innerHTML = `<div class="error">${results.error}</div>`;
+                } else if (results.data && results.data.length > 0) {
+                    const tableHTML = generateTable(results.data);
+                    resultArea.innerHTML = `<div class="success">✅ Sorgu başarıyla çalıştırıldı. ${results.data.length} satır bulundu.</div><div class="scrollable-table">${tableHTML}</div>`;
+                } else {
+                    resultArea.innerHTML = '<div class="success">✅ Sorgu başarıyla çalıştırıldı. Herhangi bir sonuç bulunamadı.</div>';
+                }
+            } catch (error) {
+                resultArea.innerHTML = `<div class="error">❌ Hata: ${error.message}</div>`;
+            }
+        }
+
+        function generateTable(data) {
+            if (!data || data.length === 0) return '';
+            
+            const columns = Object.keys(data[0]);
+            
+            let html = '<table><thead><tr>';
+            columns.forEach(col => {
+                html += `<th>${col}</th>`;
+            });
+            html += '</tr></thead><tbody>';
+            
+            data.forEach(row => {
+                html += '<tr>';
+                columns.forEach(col => {
+                    html += `<td>${row[col] !== null && row[col] !== undefined ? row[col] : ''}</td>`;
+                });
+                html += '</tr>';
+            });
+            
+            html += '</tbody></table>';
+            return html;
+        }
+
+        function executeSQL(query) {
+            const upperQuery = query.toUpperCase().trim();
+            
+            // SELECT queries
+            if (upperQuery.startsWith('SELECT')) {
+                return executeSELECT(query);
+            }
+            // INSERT queries
+            else if (upperQuery.startsWith('INSERT')) {
+                return { error: 'INSERT sorguları henüz desteklenmiyor.' };
+            }
+            // UPDATE queries
+            else if (upperQuery.startsWith('UPDATE')) {
+                return { error: 'UPDATE sorguları henüz desteklenmiyor.' };
+            }
+            // DELETE queries
+            else if (upperQuery.startsWith('DELETE')) {
+                return { error: 'DELETE sorguları henüz desteklenmiyor.' };
+            }
+            else {
+                return { error: 'Desteklenmeyen sorgu tipi.' };
+            }
+        }
+
+        function executeSELECT(query) {
+            const upperQuery = query.toUpperCase();
+            
+            try {
+                // Get table name
+                const fromMatch = query.match(/FROM\s+(\w+)/i);
+                if (!fromMatch) {
+                    return { error: 'FROM clause bulunamadı.' };
+                }
+                
+                const tableName = fromMatch[1].toLowerCase();
+                if (!database[tableName]) {
+                    return { error: `Tablo '${tableName}' bulunamadı.` };
+                }
+                
+                let results = [...database[tableName]];
+                
+                // Process JOIN
+                if (upperQuery.includes('JOIN')) {
+                    results = processJOIN(query, tableName);
+                }
+                
+                // Process WHERE
+                if (upperQuery.includes('WHERE')) {
+                    results = processWHERE(query, results);
+                }
+                
+                // Process GROUP BY
+                if (upperQuery.includes('GROUP BY')) {
+                    results = processGROUPBY(query, results);
+                }
+                
+                // Process ORDER BY
+                if (upperQuery.includes('ORDER BY')) {
+                    results = processORDERBY(query, results);
+                }
+                
+                // Select specific columns
+                if (!upperQuery.includes('SELECT *')) {
+                    const selectMatch = query.match(/SELECT\s+(.*?)\s+FROM/i);
+                    if (selectMatch) {
+                        let columnDefs = selectMatch[1].split(',').map(c => c.trim());
+                        results = results.map(row => {
+                            let result = {};
+                            columnDefs.forEach(colDef => {
+                                // Handle alias (AS)
+                                let [rawCol, alias] = colDef.split(/\s+as\s+/i).map(c => c.trim());
+                                
+                                // Get actual column name (after table alias)
+                                let actualCol = rawCol;
+                                if (rawCol.includes('.')) {
+                                    actualCol = rawCol.split('.')[1].trim();
+                                }
+                                
+                                // Handle aggregate functions
+                                if (rawCol.toUpperCase().includes('COUNT')) {
+                                    // Use the centralized count from _agg.count
+                                    const countValue = (row._agg && typeof row._agg.count === 'number') ? row._agg.count : 0;
+                                    result[alias || 'count'] = countValue;
+                                } else if (rawCol.toUpperCase().includes('GROUP_CONCAT')) {
+                                    result[alias || 'tags'] = row.tags || row.tag_name || '';
+                                } else {
+                                    // Regular column
+                                    if (row[actualCol] !== undefined) {
+                                        result[alias || actualCol] = row[actualCol];
+                                    }
+                                }
+                            });
+                            return result;
+                        }).filter(row => Object.keys(row).length > 0);
+                    }
+                }
+                
+                return { data: results };
+            } catch (error) {
+                return { error: `Sorgu hatası: ${error.message}` };
+            }
+        }
+
+        function processJOIN(query, baseTable) {
+            let result = [...database[baseTable]];
+            
+            // Find all JOINs in the query
+            const joinPattern = /(?:LEFT\s+JOIN|INNER\s+JOIN|JOIN)\s+(\w+)\s+(?:\w+\s+)?ON\s+(\w+)\.(\w+)\s*=\s*(\w+)\.(\w+)/gi;
+            let joinMatch;
+            
+            while ((joinMatch = joinPattern.exec(query)) !== null) {
+                const joinType = joinMatch[0].toUpperCase().includes('LEFT') ? 'LEFT' : 'INNER';
+                const joinTable = joinMatch[1].toLowerCase();
+                const leftTableAlias = joinMatch[2].toLowerCase();
+                const leftCol = joinMatch[3];
+                const rightTableAlias = joinMatch[4].toLowerCase();
+                const rightCol = joinMatch[5];
+                
+                if (database[joinTable]) {
+                    result = result.flatMap(row => {
+                        // Determine which column value to use for joining
+                        const joinKey = leftCol; // The column from the current result set
+                        const rowValue = row[joinKey];
+                        
+                        const matches = database[joinTable].filter(j => {
+                            return j[rightCol] == rowValue;
+                        });
+                        
+                        if (matches.length > 0) {
+                            // Return each match as a separate row
+                            return matches.map(match => {
+                                // Create a new object combining row and match
+                                const combined = {};
+                                // First add all columns from row (left table is preserved)
+                                for (const key in row) {
+                                    combined[key] = row[key];
+                                }
+                                // Then add columns from match ONLY if they don't exist in left table (no overwrite)
+                                for (const key in match) {
+                                    if (!(key in combined)) {
+                                        combined[key] = match[key];
+                                    }
+                                }
+                                return combined;
+                            });
+                        } else if (joinType === 'LEFT') {
+                            // LEFT JOIN - keep original row even if no match
+                            return [{ ...row }];
+                        } else {
+                            // INNER JOIN - exclude row if no match
+                            return [];
+                        }
+                    });
+                }
+            }
+            
+            return result;
+        }
+
+        function processGROUPBY(query, results) {
+            const upperQuery = query.toUpperCase();
+            const groupMatch = query.match(/GROUP BY\s+([\w\.,\s]+?)(?:ORDER|HAVING|;|$)/i);
+            
+            if (groupMatch) {
+                const groupColumns = groupMatch[1].split(',').map(c => c.trim());
+                const grouped = {};
+                
+                // Get COUNT column info - more robust parsing
+                const countMatch = query.match(/COUNT\(\s*([\w\.]+|\*)\s*\)/i);
+                let countTarget = null;
+                if (countMatch) {
+                    countTarget = countMatch[1];
+                    // Remove table prefix if exists (e.g., "p.post_id" -> "post_id")
+                    if (countTarget !== '*' && countTarget.includes('.')) {
+                        countTarget = countTarget.split('.')[1];
+                    }
+                }
+                
+                results.forEach(row => {
+                    const key = groupColumns.map(col => {
+                        // Handle table prefix in GROUP BY column
+                        const actualCol = col.includes('.') ? col.split('.')[1] : col;
+                        return row[actualCol];
+                    }).join('|');
+                    
+                    if (!grouped[key]) {
+                        // Initialize the group with the first row
+                        grouped[key] = { ...row, _agg: { count: 0 } };
+                    }
+                    
+                    // Handle COUNT(*)
+                    if (countTarget === '*') {
+                        grouped[key]._agg.count++;
+                    } else if (countTarget) {
+                        // Handle COUNT(column) - count only non-null values
+                        if (row[countTarget] !== null && row[countTarget] !== undefined) {
+                            grouped[key]._agg.count++;
+                        }
+                    }
+                    
+                    // Handle GROUP_CONCAT
+                    if (query.includes('GROUP_CONCAT')) {
+                        if (!grouped[key].tags) {
+                            grouped[key].tags = row.tag_name || '';
+                        } else if (row.tag_name) {
+                            grouped[key].tags += ', ' + row.tag_name;
+                        }
+                    }
+                });
+                
+                return Object.values(grouped);
+            }
+            
+            return results;
+        }
+
+        function processAggregates(query, row, operation) {
+            // This function is no longer used after refactoring
+            return row;
+        }
+        
+        function processORDERBY(query, results) {
+            const orderMatch = query.match(/ORDER BY\s+([\w\.]+)(?:\s+(ASC|DESC))?(?:;|$)/i);
+            
+            if (orderMatch) {
+                let orderColumn = orderMatch[1].trim();
+                const direction = (orderMatch[2] || 'ASC').toUpperCase();
+                
+                // Remove table prefix if exists (e.g., "p.created_at" -> "created_at")
+                if (orderColumn.includes('.')) {
+                    orderColumn = orderColumn.split('.')[1];
+                }
+                
+                return results.sort((a, b) => {
+                    const aVal = a[orderColumn];
+                    const bVal = b[orderColumn];
+                    
+                    if (aVal < bVal) return direction === 'ASC' ? -1 : 1;
+                    if (aVal > bVal) return direction === 'ASC' ? 1 : -1;
+                    return 0;
+                });
+            }
+            
+            return results;
+        }
+
+        function processWHERE(query, results) {
+            const whereMatch = query.match(/WHERE\s+(.*?)(?:ORDER|GROUP|LIMIT|;|$)/i);
+            if (!whereMatch) return results;
+            
+            const condition = whereMatch[1].trim();
+            
+            // Handle IS NOT NULL
+            if (condition.includes('IS NOT NULL')) {
+                let column = condition.split('IS NOT NULL')[0].trim();
+                // Remove table prefix if exists (e.g., "u.user_id" -> "user_id")
+                if (column.includes('.')) {
+                    column = column.split('.')[1];
+                }
+                return results.filter(row => row[column] !== null && row[column] !== undefined);
+            }
+            
+            // Handle = condition
+            if (condition.includes('=')) {
+                const parts = condition.split('=').map(s => s.trim());
+                if (parts.length === 2) {
+                    let column = parts[0];
+                    let value = parts[1].replace(/['"]/g, '');
+                    
+                    // Remove table prefix if exists (e.g., "u.user_id" -> "user_id")
+                    if (column.includes('.')) {
+                        column = column.split('.')[1];
+                    }
+                    
+                    // Try to parse as number
+                    if (!isNaN(value)) {
+                        value = Number(value);
+                    }
+                    
+                    return results.filter(row => row[column] == value);
+                }
+            }
+            
+            return results;
+        }
+
+        // Allow Enter+Ctrl/Cmd to execute query
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('sqlQuery').addEventListener('keydown', function(e) {
+                if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                    executeQuery();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "sqlite-database-example",
+  "version": "1.0.0",
+  "description": "SQLite database with one-to-one, one-to-many, and many-to-many relationships",
+  "main": "create_database.js",
+  "scripts": {
+    "create": "node create_database.js"
+  },
+  "keywords": [
+    "sqlite",
+    "database",
+    "relationships"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "better-sqlite3": "^9.0.0"
+  }
+}

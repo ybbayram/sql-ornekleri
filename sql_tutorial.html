@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL Tutorial - Adım Adım SQL Öğren</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            padding-top: 100px;
+            padding-bottom: 20px;
+            padding-left: 20px;
+            padding-right: 20px;
+            min-height: 100vh;
+        }
+
+        .navbar-fixed {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            padding: 15px 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            z-index: 1000;
+        }
+
+        .navbar-fixed .navbar-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .navbar-fixed a {
+            display: inline-block;
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #1a5490 0%, #0d3658 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 20px;
+            transition: transform 0.2s;
+            font-weight: 500;
+        }
+
+        .navbar-fixed a:hover {
+            transform: scale(1.05);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .lesson {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .lesson-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .lesson-number {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-right: 20px;
+        }
+
+        .lesson-title {
+            font-size: 1.8em;
+            color: #333;
+        }
+
+        .lesson-content {
+            color: #555;
+            line-height: 1.8;
+        }
+
+        .lesson-content h3 {
+            color: #333;
+            margin: 20px 0 10px 0;
+        }
+
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+
+        .example-result {
+            background: #f0f8ff;
+            border-left: 4px solid #4facfe;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        .info-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        .warning-box {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        .success-box {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+
+        table th, table td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        table th {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar-fixed">
+        <div class="navbar-content">
+            <a href="index.html">🏠 Ana Sayfa</a>
+            <a href="view_data.html">📊 Verileri Görüntüle</a>
+            <a href="query_runner.html">🔍 SQL Query Runner</a>
+            <a href="sql_tutorial.html">📚 SQL Tutorial</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <h1>📚 SQL Tutorial - Adım Adım SQL Öğren</h1>
+
+        <!-- Lesson 1 -->
+        <div class="lesson">
+            <div class="lesson-header">
+                <div class="lesson-number">1</div>
+                <div class="lesson-title">SQL Nedir?</div>
+            </div>
+            <div class="lesson-content">
+                <p>SQL (Structured Query Language), veritabanları ile iletişim kurmak için kullanılan bir programlama dilidir.</p>
+                
+                <div class="info-box">
+                    <strong>💡 Temel Bilgi:</strong> SQL, veritabanlarında veri ekleme, silme, güncelleme ve sorgulama işlemlerini yapmamızı sağlar.
+                </div>
+
+                <h3>En Çok Kullanılan SQL Komutları:</h3>
+                <ul>
+                    <li><strong>SELECT</strong> - Veritabanından veri çekme</li>
+                    <li><strong>INSERT</strong> - Yeni veri ekleme</li>
+                    <li><strong>UPDATE</strong> - Veri güncelleme</li>
+                    <li><strong>DELETE</strong> - Veri silme</li>
+                    <li><strong>CREATE</strong> - Tablo oluşturma</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Lesson 2 -->
+        <div class="lesson">
+            <div class="lesson-header">
+                <div class="lesson-number">2</div>
+                <div class="lesson-title">Temel SELECT Kullanımı</div>
+            </div>
+            <div class="lesson-content">
+                <p>En basit SQL sorgusu, bir tablodaki tüm verileri getirmek için kullanılır.</p>
+                
+                <div class="code-block">
+SELECT * FROM users;
+                </div>
+
+                <div class="example-result">
+                    <strong>📊 Sonuç:</strong> Users tablosundaki TÜM kolonlar ve TÜM kayıtlar getirilir.
+                </div>
+
+                <h3>Kısaca Açıklama:</h3>
+                <ul>
+                    <li><code>SELECT</code> - Ne istediğimizi söyler</li>
+                    <li><code>*</code> - Tüm kolonları seç (asterisk)</li>
+                    <li><code>FROM</code> - Hangi tablodan veri çekeceğimizi belirtir</li>
+                    <li><code>users</code> - Tablo adı</li>
+                    <li><code>;</code> - SQL sorgu sonu (zorunlu değil ama önerilir)</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Lesson 3 -->
+        <div class="lesson">
+            <div class="lesson-header">
+                <div class="lesson-number">3</div>
+                <div class="lesson-title">Belirli Kolonları Seçme</div>
+            </div>
+            <div class="lesson-content">
+                <p>Bazen tüm kolonlara ihtiyacımız olmaz. Sadece istediğimiz kolonları seçebiliriz.</p>
+                
+                <div class="code-block">
+SELECT username, email FROM users;
+                </div>
+
+                <div class="example-result">
+                    <strong>📊 Sonuç:</strong> Users tablosundan sadece <code>username</code> ve <code>email</code> kolonları getirilir.
+                </div>
+
+                <div class="info-box">
+                    <strong>💡 İpucu:</strong> Kolon isimlerini virgülle ayırarak birden fazla kolon seçebilirsiniz.
+                </div>
+
+                <h3>Örnek Kullanım:</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>username</th>
+                            <th>email</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>ali_kaya</td>
+                            <td>ali.kaya@email.com</td>
+                        </tr>
+                        <tr>
+                            <td>ayse_yilmaz</td>
+                            <td>ayse.yilmaz@email.com</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Lesson 4 -->
+        <div class="lesson">
+            <div class="lesson-header">
+                <div class="lesson-number">4</div>
+                <div class="lesson-title">WHERE - Filtreleme</div>
+            </div>
+            <div class="lesson-content">
+                <p>WHERE kullanarak sadece belirli koşulları sağlayan kayıtları getirebiliriz.</p>
+                
+                <div class="code-block">
+SELECT * FROM users WHERE username = 'ali_kaya';
+                </div>
+
+                <div class="example-result">
+                    <strong>📊 Sonuç:</strong> Sadece username'i 'ali_kaya' olan kullanıcı getirilir.
+                </div>
+
+                <h3>WHERE Koşulları:</h3>
+                <ul>
+                    <li><code>=</code> Eşittir</li>
+                    <li><code>!=</code> veya <code>&lt;&gt;</code> Eşit değildir</li>
+                    <li><code>&gt;</code> Büyüktür</li>
+                    <li><code>&lt;</code> Küçüktür</li>
+                    <li><code>&gt;=</code> Büyük eşittir</li>
+                    <li><code>&lt;=</code> Küçük eşittir</li>
+                    <li><code>LIKE</code> Metin içerir araması</li>
+                    <li><code>IN</code> Belirtilen değerler arasında</li>
+                </ul>
+
+                <h3>Örnekler:</h3>
+                <div class="code-block">
+-- Post ID'si 5'ten büyük olan postlar
+SELECT * FROM posts WHERE post_id > 5;
+
+-- Email'i 'ali' içeren kullanıcılar
+SELECT * FROM users WHERE email LIKE '%ali%';
+
+-- Belirli user_id'leri olan postlar
+SELECT * FROM posts WHERE user_id IN (1, 2);
+                </div>
+            </div>
+        </div>
+
+        <!-- Lesson 5 -->
+        <div class="lesson">
+            <div class="lesson-header">
+                <div class="lesson-number">5</div>
+                <div class="lesson-title">ORDER BY - Sıralama</div>
+            </div>
+            <div class="lesson-content">
+                <p>ORDER BY ile sonuçları belirli bir kolona göre sıralayabiliriz.</p>
+                
+                <div class="code-block">
+SELECT * FROM users ORDER BY created_at DESC;
+                </div>
+
+                <div class="example-result">
+                    <strong>📊 Sonuç:</strong> Kullanıcılar oluşturulma tarihine göre en yeni'den en eski'ye doğru sıralanır.
+                </div>
+
+                <h3>Sıralama Yönleri:</h3>
+                <ul>
+                    <li><code>ASC</code> - Artan (varsayılan) - A'dan Z'ye, 1'den 10'a</li>
+                    <li><code>DESC</code> - Azalan - Z'den A'ya, 10'dan 1'e</li>
+                </ul>
+
+                <div class="code-block">
+-- En yeni postları en üstte göster
+SELECT * FROM posts ORDER BY created_at DESC;
+
+-- İsme göre A'dan Z'ye sırala
+SELECT * FROM user_profiles ORDER BY full_name ASC;
+
+-- Birden fazla kolona göre sırala
+SELECT * FROM posts ORDER BY user_id ASC, created_at DESC;
+                </div>
+
+                <div class="info-box">
+                    <strong>💡 İpucu:</strong> Birden fazla kolona göre sıralama yaparsanız, önce ilk kolon, sonra ikinci kolon dikkate alınır.
+                </div>
+            </div>
+        </div>
+
+        <!-- Lesson 6 -->
+        <div class="lesson">
+            <div class="lesson-header">
+                <div class="lesson-number">6</div>
+                <div class="lesson-title">JOIN - Tabloları Birleştirme</div>
+            </div>
+            <div class="lesson-content">
+                <p>JOIN kullanarak birden fazla tablodan veri çekebilir ve ilişkili kayıtları birleştirebiliriz.</p>
+                
+                <h3>6.1 - INNER JOIN</h3>
+                <p>Her iki tabloda da eşleşen kayıtları getirir.</p>
+                
+                <div class="code-block">
+SELECT 
+    users.username,
+    posts.title,
+    posts.content
+FROM users
+INNER JOIN posts ON users.user_id = posts.user_id;
+                </div>
+
+                <div class="example-result">
+                    <strong>📊 Sonuç:</strong> Kullanıcıların postları birlikte gösterilir. Eğer bir kullanıcının postu yoksa, o kullanıcı sonuçlarda görünmez.
+                </div>
+
+                <h3>6.2 - LEFT JOIN</h3>
+                <p>Sol tablodaki TÜM kayıtları ve sağ tabloda eşleşenleri getirir.</p>
+                
+                <div class="code-block">
+SELECT 
+    users.username,
+    posts.title
+FROM users
+LEFT JOIN posts ON users.user_id = posts.user_id;
+                </div>
+
+                <div class="example-result">
+                    <strong>📊 Sonuç:</strong> TÜM kullanıcılar gösterilir. Eğer bir kullanıcının postu yoksa, post kolonları NULL olur.
+                </div>
+
+                <div class="info-box">
+                    <strong>💡 JOIN Açıklaması:</strong><br>
+                    <code>FROM users</code> - Ana tablo<br>
+                    <code>LEFT JOIN posts</code> - Birleştirilecek tablo<br>
+                    <code>ON users.user_id = posts.user_id</code> - Birleştirme koşulu
+                </div>
+            </div>
+        </div>
+
+        <!-- Lesson 7 -->
+        <div class="lesson">
+            <div class="lesson-header">
+                <div class="lesson-number">7</div>
+                <div class="lesson-title">GROUP BY - Gruplama</div>
+            </div>
+            <div class="lesson-content">
+                <p>GROUP BY, aynı değere sahip satırları gruplar ve genellikle aggregate fonksiyonlarıyla birlikte kullanılır.</p>
+                
+                <div class="code-block">
+SELECT 
+    user_id,
+    COUNT(*) as post_count
+FROM posts
+GROUP BY user_id;
+                </div>
+
+                <div class="example-result">
+                    <strong>📊 Sonuç:</strong> Her kullanıcının kaç tane postu olduğu gösterilir.
+                </div>
+
+                <h3>Önemli Aggregate Fonksiyonlar:</h3>
+                <ul>
+                    <li><code>COUNT()</code> - Kayıt sayısını verir</li>
+                    <li><code>SUM()</code> - Toplam değer</li>
+                    <li><code>AVG()</code> - Ortalama değer</li>
+                    <li><code>MAX()</code> - En büyük değer</li>
+                    <li><code>MIN()</code> - En küçük değer</li>
+                </ul>
+
+                <h3>Daha Karmaşık Örnek:</h3>
+                <div class="code-block">
+-- Her kullanıcının kaç postu olduğunu göster
+SELECT 
+    u.username,
+    COUNT(p.post_id) as post_count
+FROM users u
+LEFT JOIN posts p ON u.user_id = p.user_id
+GROUP BY u.user_id, u.username;
+                </div>
+
+                <div class="warning-box">
+                    <strong>⚠️ Dikkat:</strong> GROUP BY kullanırken, SELECT'teki her kolon GROUP BY'da olmalı veya aggregate fonksiyon içermelidir.
+                </div>
+            </div>
+        </div>
+
+        <!-- Lesson 8 -->
+        <div class="lesson">
+            <div class="lesson-header">
+                <div class="lesson-number">8</div>
+                <div class="lesson-title">Birden Fazla Tablo İlişkisi (Many-to-Many)</div>
+            </div>
+            <div class="lesson-content">
+                <p>Posts ve Tags arasındaki çoka-çok ilişkiyi anlamak önemlidir.</p>
+                
+                <h3>8.1 - Çoka-Çok İlişki</h3>
+                <p>Bir postun birden fazla etiketi, bir etiketin birden fazla postu olabilir. Bu ilişki post_tags ara tablosu ile sağlanır.</p>
+                
+                <div class="code-block">
+-- Postlar ve etiketlerini göster
+SELECT 
+    p.title as post_title,
+    t.tag_name
+FROM posts p
+JOIN post_tags pt ON p.post_id = pt.post_id
+JOIN tags t ON pt.tag_id = t.tag_id;
+                </div>
+
+                <h3>8.2 - GROUP_CONCAT ile Tüm Etiketleri Birleştir</h3>
+                <div class="code-block">
+SELECT 
+    p.title as post_title,
+    GROUP_CONCAT(t.tag_name, ', ') as tags
+FROM posts p
+LEFT JOIN post_tags pt ON p.post_id = pt.post_id
+LEFT JOIN tags t ON pt.tag_id = t.tag_id
+GROUP BY p.post_id, p.title;
+                </div>
+
+                <div class="example-result">
+                    <strong>📊 Sonuç Örneği:</strong><br>
+                    Post: "Python Programlama" → Tags: "programlama, python"
+                </div>
+
+                <div class="success-box">
+                    <strong>✅ Başarılı Öğrenme:</strong> Artık karmaşık JOIN işlemlerini yapabiliyorsunuz!
+                </div>
+            </div>
+        </div>
+
+        <!-- Lesson 9 -->
+        <div class="lesson">
+            <div class="lesson-header">
+                <div class="lesson-number">9</div>
+                <div class="lesson-title">INSERT, UPDATE, DELETE - Veri Değiştirme</div>
+            </div>
+            <div class="lesson-content">
+                <p>SELECT ile veri okumayı öğrendik. Şimdi veri ekleme, güncelleme ve silme işlemlerini öğrenelim.</p>
+
+                <h3>9.1 - INSERT (Veri Ekleme)</h3>
+                <p>Yeni kayıt eklemek için kullanılır.</p>
+                
+                <div class="code-block">
+-- Yeni bir kullanıcı ekle
+INSERT INTO users (username, email) 
+VALUES ('yeni_kullanici', 'yeni@email.com');
+
+-- Otomatik artan ID'ler otomatik atanır
+INSERT INTO posts (user_id, title, content) 
+VALUES (1, 'Yeni Post', 'Bu bir deneme postudur');
+                </div>
+
+                <div class="warning-box">
+                    <strong>⚠️ Dikkat:</strong> INSERT işlemleri veritabanında kalıcı değişiklik yapar. Dikkatli kullanın!
+                </div>
+
+                <h3>9.2 - UPDATE (Veri Güncelleme)</h3>
+                <p>Mevcut kayıtları güncellemek için kullanılır.</p>
+                
+                <div class="code-block">
+-- Bir kullanıcının email'ini güncelle
+UPDATE users 
+SET email = 'yeni.email@example.com' 
+WHERE user_id = 1;
+
+-- Birden fazla kolonu aynı anda güncelle
+UPDATE posts 
+SET title = 'Güncellenmiş Başlık', 
+    content = 'Güncellenmiş içerik' 
+WHERE post_id = 1;
+                </div>
+
+                <div class="warning-box">
+                    <strong>⚠️ Önemli:</strong> WHERE koşulu olmadan UPDATE kullanmayın! Aksi halde tüm kayıtlar güncellenir.
+                </div>
+
+                <h3>9.3 - DELETE (Veri Silme)</h3>
+                <p>Kayıtları silmek için kullanılır.</p>
+                
+                <div class="code-block">
+-- Belirli bir postu sil
+DELETE FROM posts WHERE post_id = 5;
+
+-- Kullanıcıya ait tüm postları sil
+DELETE FROM posts WHERE user_id = 2;
+                </div>
+
+                <div class="warning-box">
+                    <strong>⚠️ Kritik Uyarı:</strong> DELETE işlemi geri alınamaz! WHERE koşulunu mutlaka kullanın.
+                </div>
+
+                <h3>9.4 - Güvenli DELETE Örneği</h3>
+                <p>Önce ne silineceğini görmek için SELECT kullanın:</p>
+                <div class="code-block">
+-- Önce kontrol edin
+SELECT * FROM posts WHERE post_id = 5;
+
+-- Sonra silin
+DELETE FROM posts WHERE post_id = 5;
+                </div>
+            </div>
+        </div>
+
+        <!-- Lesson 10 -->
+        <div class="lesson">
+            <div class="lesson-header">
+                <div class="lesson-number">10</div>
+                <div class="lesson-title">Pratik Egzersizler</div>
+            </div>
+            <div class="lesson-content">
+                <p>Artık öğrendiklerinizi uygulama zamanı! Aşağıdaki soruları çözmeye çalışın.</p>
+                
+                <h3>📝 Egzersiz 1: Temel Seçim</h3>
+                <p>Soru: Sadece kullanıcı adlarını getirin.</p>
+                <details>
+                    <summary>💡 Cevabı görmek için tıklayın</summary>
+                    <div class="code-block">
+SELECT username FROM users;
+                    </div>
+                </details>
+
+                <h3>📝 Egzersiz 2: WHERE ile Filtreleme</h3>
+                <p>Soru: Ali Kaya'nın postlarını bulun.</p>
+                <details>
+                    <summary>💡 Cevabı görmek için tıklayın</summary>
+                    <div class="code-block">
+SELECT * FROM posts WHERE user_id = 1;
+-- veya
+SELECT p.* 
+FROM posts p
+JOIN users u ON p.user_id = u.user_id
+WHERE u.username = 'ali_kaya';
+                    </div>
+                </details>
+
+                <h3>📝 Egzersiz 3: JOIN ve GROUP BY</h3>
+                <p>Soru: Her kullanıcının kaç postu olduğunu gösterin (sıfır olsa bile).</p>
+                <details>
+                    <summary>💡 Cevabı görmek için tıklayın</summary>
+                    <div class="code-block">
+SELECT 
+    u.username,
+    COUNT(p.post_id) as post_count
+FROM users u
+LEFT JOIN posts p ON u.user_id = p.user_id
+GROUP BY u.user_id, u.username;
+                    </div>
+                </details>
+
+                <h3>📝 Egzersiz 4: Karmaşık JOIN</h3>
+                <p>Soru: Bir kullanıcının postlarını ve o postların etiketlerini gösterin.</p>
+                <details>
+                    <summary>💡 Cevabı görmek için tıklayın</summary>
+                    <div class="code-block">
+SELECT 
+    u.username,
+    p.title as post_title,
+    GROUP_CONCAT(t.tag_name, ', ') as tags
+FROM users u
+JOIN posts p ON u.user_id = p.user_id
+LEFT JOIN post_tags pt ON p.post_id = pt.post_id
+LEFT JOIN tags t ON pt.tag_id = t.tag_id
+GROUP BY u.user_id, u.username, p.post_id, p.title;
+                    </div>
+                </details>
+
+                <h3>📝 Egzersiz 5: Veri Değiştirme</h3>
+                <p>Soru: Bir kullanıcının email adresini 'yeni_email@example.com' olarak güncelleyin.</p>
+                <details>
+                    <summary>💡 Cevabı görmek için tıklayın</summary>
+                    <div class="code-block">
+-- Önce kontrol edin
+SELECT user_id, username, email FROM users WHERE username = 'ali_kaya';
+
+-- Sonra güncelleyin
+UPDATE users 
+SET email = 'yeni_email@example.com' 
+WHERE username = 'ali_kaya';
+                    </div>
+                </details>
+            </div>
+        </div>
+
+        <!-- Lesson 11 -->
+        <div class="lesson">
+            <div class="lesson-header">
+                <div class="lesson-number">11</div>
+                <div class="lesson-title">Özet ve Sonraki Adımlar</div>
+            </div>
+            <div class="lesson-content">
+                <h3>✅ Öğrendikleriniz:</h3>
+                <ul>
+                    <li>✅ Temel SELECT kullanımı</li>
+                    <li>✅ Belirli kolonları seçme</li>
+                    <li>✅ WHERE ile filtreleme</li>
+                    <li>✅ ORDER BY ile sıralama</li>
+                    <li>✅ JOIN ile tabloları birleştirme</li>
+                    <li>✅ GROUP BY ile gruplama</li>
+                    <li>✅ Aggregate fonksiyonları</li>
+                    <li>✅ Çoka-çok ilişkileri anlama</li>
+                    <li>✅ INSERT ile veri ekleme</li>
+                    <li>✅ UPDATE ile veri güncelleme</li>
+                    <li>✅ DELETE ile veri silme</li>
+                </ul>
+
+                <h3>🚀 İleri Seviye Konular:</h3>
+                <ul>
+                    <li>HAVING clause - GROUP BY için filtreleme</li>
+                    <li>Subquery (alt sorgu) kullanımı</li>
+                    <li>UNION ve UNION ALL işlemleri</li>
+                    <li>INDEX kullanımı (performans için)</li>
+                    <li>Window functions (ROW_NUMBER, RANK, etc.)</li>
+                    <li>TRANSACTION'lar (veri bütünlüğü)</li>
+                    <li>View oluşturma</li>
+                </ul>
+
+                <div class="success-box">
+                    <strong>🎉 Tebrikler!</strong> SQL temellerini başarıyla öğrendiniz. Şimdi Query Runner sayfasında pratik yaparak bilgilerinizi pekiştirebilirsiniz.
+                </div>
+
+                <div style="text-align: center; margin-top: 30px;">
+                    <a href="query_runner.html" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; padding: 15px 40px; text-decoration: none; border-radius: 25px; font-size: 1.1em; display: inline-block;">
+                        🔍 Query Runner'da Pratik Yap →
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

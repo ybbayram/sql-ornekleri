@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Veritabanı Verileri - Görsel Görüntüleme</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding-top: 100px;
+            padding-bottom: 20px;
+            padding-left: 20px;
+            padding-right: 20px;
+            min-height: 100vh;
+        }
+
+        .navbar-fixed {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            padding: 15px 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            z-index: 1000;
+        }
+
+        .navbar-fixed .navbar-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+                 .navbar-fixed a {
+             display: inline-block;
+             padding: 10px 20px;
+             background: linear-gradient(135deg, #1a5490 0%, #0d3658 100%);
+             color: white;
+             text-decoration: none;
+             border-radius: 20px;
+             transition: transform 0.2s;
+             font-weight: 500;
+         }
+
+        .navbar-fixed a:hover {
+            transform: scale(1.05);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .section-title {
+            font-size: 1.8em;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #f5576c;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .pk {
+            background-color: #ffebee;
+            color: #c62828;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .fk {
+            background-color: #e3f2fd;
+            color: #1565c0;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .relation-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            margin-left: 5px;
+        }
+
+        .badge-one-one {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .badge-one-many {
+            background-color: #fff3e0;
+            color: #e65100;
+        }
+
+        .badge-many-many {
+            background-color: #f3e5f5;
+            color: #7b1fa2;
+        }
+
+        .empty-cell {
+            color: #999;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar-fixed">
+        <div class="navbar-content">
+            <a href="index.html">🏠 Ana Sayfa</a>
+            <a href="view_data.html">📊 Verileri Görüntüle</a>
+            <a href="query_runner.html">🔍 SQL Query Runner</a>
+            <a href="sql_tutorial.html">📚 SQL Tutorial</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <h1>📊 Veritabanı Verileri - Görsel Görüntüleme</h1>
+
+        <!-- Users Section -->
+        <div class="section">
+            <h2 class="section-title">👤 KULLANICILAR (USERS)</h2>
+            <span class="relation-badge badge-one-one">1→1 Profiller</span>
+            <span class="relation-badge badge-one-many">1→* Postlar</span>
+            <table>
+                <thead>
+                    <tr>
+                        <th>User ID <span class="pk">PK</span></th>
+                        <th>Kullanıcı Adı</th>
+                        <th>E-posta</th>
+                        <th>Oluşturulma Tarihi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="pk">1</span></td>
+                        <td>ali_kaya</td>
+                        <td>ali.kaya@email.com</td>
+                        <td>2024-01-01</td>
+                    </tr>
+                    <tr>
+                        <td><span class="pk">2</span></td>
+                        <td>ayse_yilmaz</td>
+                        <td>ayse.yilmaz@email.com</td>
+                        <td>2024-01-02</td>
+                    </tr>
+                    <tr>
+                        <td><span class="pk">3</span></td>
+                        <td>mehmet_demir</td>
+                        <td>mehmet.demir@email.com</td>
+                        <td>2024-01-03</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- User Profiles Section -->
+        <div class="section">
+            <h2 class="section-title">👤 KULLANICI PROFİLLERİ (USER_PROFILES)</h2>
+            <span class="relation-badge badge-one-one">1←1 Kullanıcı</span>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Profile ID</th>
+                        <th>User ID <span class="fk">FK→users</span></th>
+                        <th>Tam Ad</th>
+                        <th>Biyografi</th>
+                        <th>Doğum Tarihi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>1</td>
+                        <td><span class="fk">1</span></td>
+                        <td>Ali Kaya</td>
+                        <td>Yazılım geliştirici ve teknoloji tutkunu</td>
+                        <td>1990-05-15</td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td><span class="fk">2</span></td>
+                        <td>Ayşe Yılmaz</td>
+                        <td>Grafik tasarımcı ve sanat sever</td>
+                        <td>1992-08-22</td>
+                    </tr>
+                    <tr>
+                        <td>3</td>
+                        <td><span class="fk">3</span></td>
+                        <td>Mehmet Demir</td>
+                        <td>Basketbol oyuncusu</td>
+                        <td>1988-03-10</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Posts Section -->
+        <div class="section">
+            <h2 class="section-title">📝 POSTLAR (POSTS)</h2>
+            <span class="relation-badge badge-one-many">*←1 Kullanıcı</span>
+            <span class="relation-badge badge-many-many">*↔* Etiketler</span>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Post ID <span class="pk">PK</span></th>
+                        <th>User ID <span class="fk">FK→users</span></th>
+                        <th>Başlık</th>
+                        <th>İçerik</th>
+                        <th>Oluşturulma</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="pk">1</span></td>
+                        <td><span class="fk">1</span> (Ali Kaya)</td>
+                        <td>Python Programlama</td>
+                        <td>Python programlama dili hakkında bilgiler...</td>
+                        <td>2024-01-10</td>
+                    </tr>
+                    <tr>
+                        <td><span class="pk">2</span></td>
+                        <td><span class="fk">1</span> (Ali Kaya)</td>
+                        <td>Veritabanı Tasarımı</td>
+                        <td>Veritabanı tasarımı ve normalizasyon...</td>
+                        <td>2024-01-11</td>
+                    </tr>
+                    <tr>
+                        <td><span class="pk">3</span></td>
+                        <td><span class="fk">2</span> (Ayşe Yılmaz)</td>
+                        <td>Tasarım Prensipleri</td>
+                        <td>Modern tasarım prensipleri ve trendleri...</td>
+                        <td>2024-01-12</td>
+                    </tr>
+                    <tr>
+                        <td><span class="pk">4</span></td>
+                        <td><span class="fk">2</span> (Ayşe Yılmaz)</td>
+                        <td>Renk Teorisi</td>
+                        <td>Renklerin psikolojik etkileri...</td>
+                        <td>2024-01-13</td>
+                    </tr>
+                    <tr>
+                        <td><span class="pk">5</span></td>
+                        <td><span class="fk">3</span> (Mehmet Demir)</td>
+                        <td>Basketbol Teknikleri</td>
+                        <td>Temel basketbol teknikleri ve antrenman yöntemleri...</td>
+                        <td>2024-01-14</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Tags Section -->
+        <div class="section">
+            <h2 class="section-title">🏷️ ETİKETLER (TAGS)</h2>
+            <span class="relation-badge badge-many-many">*↔* Postlar</span>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tag ID <span class="pk">PK</span></th>
+                        <th>Etiket Adı</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="pk">1</span></td>
+                        <td>programlama</td>
+                    </tr>
+                    <tr>
+                        <td><span class="pk">2</span></td>
+                        <td>python</td>
+                    </tr>
+                    <tr>
+                        <td><span class="pk">3</span></td>
+                        <td>veritabanı</td>
+                    </tr>
+                    <tr>
+                        <td><span class="pk">4</span></td>
+                        <td>tasarım</td>
+                    </tr>
+                    <tr>
+                        <td><span class="pk">5</span></td>
+                        <td>grafik</td>
+                    </tr>
+                    <tr>
+                        <td><span class="pk">6</span></td>
+                        <td>spor</td>
+                    </tr>
+                    <tr>
+                        <td><span class="pk">7</span></td>
+                        <td>basketbol</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Post Tags Section (Join Table) -->
+        <div class="section">
+            <h2 class="section-title">🔗 POST ETİKETLERİ (POST_TAGS) - ÇOKA-ÇOK İLİŞKİ</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Post ID <span class="fk">FK→posts</span></th>
+                        <th>Tag ID <span class="fk">FK→tags</span></th>
+                        <th>İlişki</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="fk">1</span> (Python Programlama)</td>
+                        <td><span class="fk">1</span> (programlama)</td>
+                        <td>🔗</td>
+                    </tr>
+                    <tr>
+                        <td><span class="fk">1</span> (Python Programlama)</td>
+                        <td><span class="fk">2</span> (python)</td>
+                        <td>🔗</td>
+                    </tr>
+                    <tr>
+                        <td><span class="fk">2</span> (Veritabanı Tasarımı)</td>
+                        <td><span class="fk">1</span> (programlama)</td>
+                        <td>🔗</td>
+                    </tr>
+                    <tr>
+                        <td><span class="fk">2</span> (Veritabanı Tasarımı)</td>
+                        <td><span class="fk">3</span> (veritabanı)</td>
+                        <td>🔗</td>
+                    </tr>
+                    <tr>
+                        <td><span class="fk">3</span> (Tasarım Prensipleri)</td>
+                        <td><span class="fk">4</span> (tasarım)</td>
+                        <td>🔗</td>
+                    </tr>
+                    <tr>
+                        <td><span class="fk">3</span> (Tasarım Prensipleri)</td>
+                        <td><span class="fk">5</span> (grafik)</td>
+                        <td>🔗</td>
+                    </tr>
+                    <tr>
+                        <td><span class="fk">4</span> (Renk Teorisi)</td>
+                        <td><span class="fk">4</span> (tasarım)</td>
+                        <td>🔗</td>
+                    </tr>
+                    <tr>
+                        <td><span class="fk">4</span> (Renk Teorisi)</td>
+                        <td><span class="fk">5</span> (grafik)</td>
+                        <td>🔗</td>
+                    </tr>
+                    <tr>
+                        <td><span class="fk">5</span> (Basketbol Teknikleri)</td>
+                        <td><span class="fk">6</span> (spor)</td>
+                        <td>🔗</td>
+                    </tr>
+                    <tr>
+                        <td><span class="fk">5</span> (Basketbol Teknikleri)</td>
+                        <td><span class="fk">7</span> (basketbol)</td>
+                        <td>🔗</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>
